@@ -369,9 +369,9 @@ def answer_with_gemini(D: ProjectData, question: str, history: list, api_key: st
     from google import genai
     from google.genai import types
 
-    # The SDK retries 5xx/429 itself; keep that short so a busy model switches to a backup quickly.
+    # No SDK retries and a 30 s timeout, so a busy model hands over to a backup quickly.
     client = genai.Client(api_key=api_key, http_options=types.HttpOptions(
-        timeout=45_000, retry_options=types.HttpRetryOptions(attempts=2, initial_delay=1.0, max_delay=4.0)))
+        timeout=30_000, retry_options=types.HttpRetryOptions(attempts=1)))
     decls = [types.FunctionDeclaration(name=t["name"], description=t["description"],
                                        parameters_json_schema=_clean_schema(t["input_schema"])) for t in TOOLS]
     config = types.GenerateContentConfig(
