@@ -144,7 +144,7 @@ These show how the model responds to its inputs. Model predictions do not establ
 ## Deployment (Streamlit Community Cloud, free)
 
 1. Sign in at https://share.streamlit.io with this GitHub account and click **Create app**.
-2. Repository `ganna-mohamed20/Movie-Recommendation-Audience-Mining`, branch `main`, main file `app.py` (the current deployment uses `src/app_data.py`, which starts `app.py`, so either works).
+2. Repository `ganna-mohamed20/cinematch-movie-recommender`, branch `main`, main file `app.py`.
 3. Under **Advanced settings**, choose **Python 3.13**. The pinned numpy/scikit-learn versions match the ones used to save the models.
 4. Get a free Gemini API key at https://aistudio.google.com/apikey and paste this into **Secrets** (never commit it):
    ```toml
