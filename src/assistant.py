@@ -307,7 +307,7 @@ def _clean_schema(sch):
     return sch
 
 
-DEFAULT_GEMINI_MODEL = "gemini-3.5-flash"
+DEFAULT_GEMINI_MODEL = "gemini-3.8-flash"
 
 
 def _is_stub(text: str) -> bool:
@@ -329,7 +329,7 @@ def _render_tool_output(out) -> str:
     return "\n".join(lines) if lines else (out.get("error") or "")
 
 
-FALLBACK_GEMINI_MODELS = ["gemini-flash-latest", "gemini-flash-lite-latest"]
+FALLBACK_GEMINI_MODELS = ["gemini-3.6-flash", "gemini-3.5-flash", "gemini-3.5-flash-lite"]  # tried in order if the main model is busy
 
 
 def _generate(client, model, contents, config, on_status=None):
