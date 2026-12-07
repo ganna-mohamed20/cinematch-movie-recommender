@@ -604,7 +604,8 @@ def page_assistant():
                     cache[ck] = (ans, trace)
             except Exception as e:  # network/quota/key problems: fall back to the offline router
                 ans, trace = answer_offline(D, q)
-                note = f"\n\n_(Gemini was unavailable: {type(e).__name__}. This answer came from offline mode.)_"
+                detail = " ".join(str(e).replace(key, "***").split())[:160]  # short reason, never the key
+                note = f"\n\n_(Gemini was unavailable: {type(e).__name__}: {detail}. This answer came from offline mode.)_"
         else:
             ans, trace = answer_offline(D, q)
         status.update(label="Done", state="complete")
