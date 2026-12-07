@@ -338,7 +338,7 @@ def _generate(client, model, contents, config, on_status=None):
     from google.genai import errors
 
     chain = [model] + [m for m in FALLBACK_GEMINI_MODELS if m != model]
-    last = None
+    failures = []
     for i, m in enumerate(chain):
         if i and on_status:
             on_status("Gemini is busy, trying a backup model...")
@@ -351,12 +351,14 @@ def _generate(client, model, contents, config, on_status=None):
                 config.thinking_config = None  # model may not support thinking levels: retry with its defaults
                 return client.models.generate_content(model=m, contents=contents, config=config), m
         except errors.ServerError as e:
-            last = e
+            failures.append((m, e))
         except errors.ClientError as e:
             if getattr(e, "code", None) not in (404, 429):
                 raise
-            last = e
-    raise last
+            failures.append((m, e))
+    # every model failed: report each one briefly (e.g. "gemini-3.5-flash 503 UNAVAILABLE")
+    summary = "; ".join(f"{m} {getattr(e, 'code', '')} {getattr(e, 'status', '') or ''}".strip() for m, e in failures)
+    raise RuntimeError(summary) from failures[-1][1]
 
 
 def answer_with_gemini(D: ProjectData, question: str, history: list, api_key: str, model: str = DEFAULT_GEMINI_MODEL, max_rounds: int = 6,
