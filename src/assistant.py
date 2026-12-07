@@ -329,6 +329,47 @@ def _render_tool_output(out) -> str:
     return "\n".join(lines) if lines else (out.get("error") or "")
 
 
+FALLBACK_GEMINI_MODELS = ["gemini-flash-latest", "gemini-flash-lite-latest"]
+
+
+def _generate(client, model, contents, config, on_status=None):
+    """Call Gemini, riding out short outages: 5xx/overloaded or rate-limited answers are retried,
+    then the next fallback model is tried. Returns (response, model_that_worked)."""
+    import time
+    from google.genai import errors
+
+    chain = [model] + [m for m in FALLBACK_GEMINI_MODELS if m != model]
+    last = None
+    for m in chain:
+        for attempt in range(3):
+            try:
+                try:
+                    return client.models.generate_content(model=m, contents=contents, config=config), m
+                except errors.ClientError as e:
+                    if config.thinking_config is None or getattr(e, "code", None) != 400:
+                        raise
+                    config.thinking_config = None  # model may not support thinking levels: retry with its defaults
+                    return client.models.generate_content(model=m, contents=contents, config=config), m
+            except errors.ServerError as e:  # 500/503: Google's side is busy, wait and retry
+                last = e
+            except errors.ClientError as e:
+                code = getattr(e, "code", None)
+                if code == 429:  # rate limit: wait and retry
+                    last = e
+                elif code == 404:  # model not available for this key: try the next one
+                    last = e
+                    break
+                else:
+                    raise
+            if attempt < 2:
+                if on_status:
+                    on_status("Gemini is busy, trying again...")
+                time.sleep(1.5 * (attempt + 1))
+        if on_status and m != chain[-1]:
+            on_status("Switching to a backup Gemini model...")
+    raise last
+
+
 def answer_with_gemini(D: ProjectData, question: str, history: list, api_key: str, model: str = DEFAULT_GEMINI_MODEL, max_rounds: int = 6,
                        prefetch: bool = True, on_status=None):
     """Manual function-calling loop with the Gemini API (google-genai SDK).
@@ -363,13 +404,7 @@ def answer_with_gemini(D: ProjectData, question: str, history: list, api_key: st
     contents.append(types.Content(role="user", parts=[types.Part.from_text(text=prompt)]))
     nudged = False
     for _ in range(max_rounds):
-        try:
-            resp = client.models.generate_content(model=model, contents=contents, config=config)
-        except Exception:
-            if config.thinking_config is None:
-                raise
-            config.thinking_config = None  # model may not support thinking levels: retry with its defaults
-            resp = client.models.generate_content(model=model, contents=contents, config=config)
+        resp, model = _generate(client, model, contents, config, on_status)
         calls = resp.function_calls or []
         if not calls:
             parts = resp.candidates[0].content.parts if resp.candidates and resp.candidates[0].content else []
