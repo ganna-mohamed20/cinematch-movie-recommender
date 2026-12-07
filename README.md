@@ -1,10 +1,10 @@
 # CineMatch: Movie Recommendation & Audience Mining
 
-[![Open in Streamlit](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://movie-recommendation-audience-mining-n2qssgrscu3suyazszudwp.streamlit.app)
+[![Open in Streamlit](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://cinematch-moviee.streamlit.app)
 
 AIE323 Data Mining project . An end-to-end recommender system on the MovieLens dataset: exploratory analysis, five recommendation approaches, audience clustering, evaluation on held-out ratings, and **CineMatch**, an interactive web app built on the trained models.
 
-> **Live app:** https://movie-recommendation-audience-mining-n2qssgrscu3suyazszudwp.streamlit.app
+> **Live app:** https://cinematch-moviee.streamlit.app
 
 ![CineMatch recommend page](docs/screenshots/recommend.png)
 
