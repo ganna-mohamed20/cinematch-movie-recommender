@@ -333,40 +333,29 @@ FALLBACK_GEMINI_MODELS = ["gemini-flash-latest", "gemini-flash-lite-latest"]
 
 
 def _generate(client, model, contents, config, on_status=None):
-    """Call Gemini, riding out short outages: 5xx/overloaded or rate-limited answers are retried,
-    then the next fallback model is tried. Returns (response, model_that_worked)."""
-    import time
+    """Call Gemini; if the model stays busy (5xx), rate-limited (429) or unavailable (404),
+    move on to the next backup model. Returns (response, model_that_worked)."""
     from google.genai import errors
 
     chain = [model] + [m for m in FALLBACK_GEMINI_MODELS if m != model]
     last = None
-    for m in chain:
-        for attempt in range(3):
+    for i, m in enumerate(chain):
+        if i and on_status:
+            on_status("Gemini is busy, trying a backup model...")
+        try:
             try:
-                try:
-                    return client.models.generate_content(model=m, contents=contents, config=config), m
-                except errors.ClientError as e:
-                    if config.thinking_config is None or getattr(e, "code", None) != 400:
-                        raise
-                    config.thinking_config = None  # model may not support thinking levels: retry with its defaults
-                    return client.models.generate_content(model=m, contents=contents, config=config), m
-            except errors.ServerError as e:  # 500/503: Google's side is busy, wait and retry
-                last = e
+                return client.models.generate_content(model=m, contents=contents, config=config), m
             except errors.ClientError as e:
-                code = getattr(e, "code", None)
-                if code == 429:  # rate limit: wait and retry
-                    last = e
-                elif code == 404:  # model not available for this key: try the next one
-                    last = e
-                    break
-                else:
+                if config.thinking_config is None or getattr(e, "code", None) != 400:
                     raise
-            if attempt < 2:
-                if on_status:
-                    on_status("Gemini is busy, trying again...")
-                time.sleep(1.5 * (attempt + 1))
-        if on_status and m != chain[-1]:
-            on_status("Switching to a backup Gemini model...")
+                config.thinking_config = None  # model may not support thinking levels: retry with its defaults
+                return client.models.generate_content(model=m, contents=contents, config=config), m
+        except errors.ServerError as e:
+            last = e
+        except errors.ClientError as e:
+            if getattr(e, "code", None) not in (404, 429):
+                raise
+            last = e
     raise last
 
 
@@ -378,7 +367,9 @@ def answer_with_gemini(D: ProjectData, question: str, history: list, api_key: st
     from google import genai
     from google.genai import types
 
-    client = genai.Client(api_key=api_key)
+    # The SDK retries 5xx/429 itself; keep that short so a busy model switches to a backup quickly.
+    client = genai.Client(api_key=api_key, http_options=types.HttpOptions(
+        timeout=45_000, retry_options=types.HttpRetryOptions(attempts=2, initial_delay=1.0, max_delay=4.0)))
     decls = [types.FunctionDeclaration(name=t["name"], description=t["description"],
                                        parameters_json_schema=_clean_schema(t["input_schema"])) for t in TOOLS]
     config = types.GenerateContentConfig(
