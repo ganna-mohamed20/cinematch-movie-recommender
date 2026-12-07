@@ -1,0 +1,11 @@
+# pinned to the versions the models were trained and pickled with
+numpy==2.5.3
+pandas==3.0.5
+scipy==1.18.1
+scikit-learn==1.9.1
+matplotlib==3.11.2
+seaborn==0.13.2
+# app
+streamlit==1.68.0
+plotly==7.2.0
+google-genai==3.7.0
