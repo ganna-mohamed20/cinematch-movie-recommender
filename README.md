@@ -176,15 +176,50 @@ For local runs with the assistant, copy `.streamlit/secrets.toml.example` to `.s
 
 **Future work**
 
-Each item says why it matters (which limitation it addresses), how urgent it is, and the metric that would show it worked.
+Five improvements, each tied to a limitation above. Every test uses the same per-user temporal test set and protocol as notebook 2, section 1, unless it says otherwise.
 
-| # | Improvement | Why (limitation it addresses) | Priority | Success metric |
-|---|---|---|---|---|
-| 1 | Hybrid recommender: blend item-based CF with the genre content model | Cold start: new users get NDCG@10 of only 0.02 to 0.04, and CF cannot rank the 8.4% of test ratings on new movies | High | NDCG@10 for users with 5 or fewer ratings (0.034 for item-based CF today) |
-| 2 | Diversity and popularity-aware re-ranking | Popularity bias: the personalised models recommend only 3% to 7.5% of the catalogue | High | Coverage and diversity go up while NDCG@10 stays at 0.11 or above |
-| 3 | Richer content features: tags (TF-IDF, tag genome) and TMDB plot embeddings | Genre-only features: the content model cannot tell two dramas apart, and segments overlap (silhouette 0.12) | Medium | Silhouette score and genre-content NDCG@10 (0.049 today) |
-| 4 | Ranking-oriented training: BPR, implicit-feedback ALS or LightFM | Matrix factorisation is tuned on RMSE, so it ranks poorly (NDCG@10 0.078) | Medium | NDCG@10 above item-based CF's 0.111 |
-| 5 | MovieLens 25M and an online A/B test | Small, old data (610 users, up to 2018) evaluated offline only | Low | Click-through rate and watch rate of recommendations for real users |
+#### 1. Hybrid recommender (item-based CF + genre content)
+
+* **Why:** fixes the *cold start* limitation. New users get NDCG@10 of only 0.02–0.04, and no CF model can rank the 8.4% of test ratings on movies with no training ratings.
+* **How:** blend the min-max scaled scores as α·itemCF + (1 − α)·content, with α rising with the number of ratings the user has given (e.g. α = n/(n + 10)), and use the content score alone for movies with no ratings; tune the constant on the validation split.
+* **Test:** rerun the new-user cold-start experiment (notebook 2, section 5.1). Success = NDCG@10 for users with 5 or fewer ratings above 0.034 (item-based CF today), new movies becoming reachable (reach above 0%), and overall NDCG@10 staying at 0.11 or above.
+* **Priority:** **High**. High impact (it fixes the biggest weakness), high feasibility (both models already exist in `src/recsys.py`).
+
+#### 2. Diversity and popularity-aware re-ranking
+
+* **Why:** fixes the *popularity bias* limitation. The personalised models recommend only 3–7.5% of the catalogue, and hiding the 100 most-rated movies changes 7 of 10 picks.
+* **How:** re-rank the top 200 candidates with a popularity penalty and MMR diversity (already in the what-if engine), or calibrate each list to the user's own genre mix; choose the penalty weight on the validation split.
+* **Test:** success = catalogue coverage and intra-list diversity go up (item-based CF: 6.1% and 0.67 today) while NDCG@10 stays at 0.11 or above.
+* **Priority:** **High**. High impact on what users see, high feasibility (re-ranking needs no retraining).
+
+#### 3. Richer content features: tags and TMDB plot embeddings
+
+* **Why:** fixes the *genre-only content* limitation and the *overlapping audiences* limitation. The content model cannot tell two dramas apart, and the audience segments overlap (silhouette 0.12).
+* **How:** build TF-IDF vectors from user tags plus MovieLens tag-genome scores, fetch plot summaries from TMDB through the existing `tmdbId` links and embed them with a sentence-embedding model, then use these vectors in the content model and in the user profiles used for clustering.
+* **Test:** success = genre-content NDCG@10 above 0.049 and a K-Means silhouette above 0.117 at k = 4.
+* **Priority:** **Medium**. Medium impact, medium feasibility (needs TMDB data collection, and tags cover only 1,572 movies).
+
+#### 4. Ranking-oriented training: BPR, implicit-feedback ALS or LightFM
+
+* **Why:** fixes the *offline evaluation only* limitation in part (offline metrics reward ranking, but our matrix factorisation is trained on RMSE). It has the best RMSE (0.891) but ranks poorly (NDCG@10 0.078).
+* **How:** treat ratings of 4 or more as positive interactions and train BPR or implicit ALS (e.g. with the `implicit` or LightFM library, which can also use genre features); tune factors and regularisation on validation NDCG@10.
+* **Test:** success = test NDCG@10 above item-based CF's 0.111, ideally above its bootstrap upper bound (0.126) so the gain is not noise.
+* **Priority:** **Medium**. Potentially high impact, medium feasibility (new library and tuning, and the gain is uncertain on 610 users).
+
+#### 5. MovieLens 25M and an online A/B test
+
+* **Why:** fixes the *small, old data* limitation and the *offline evaluation only* limitation. 610 users and ratings up to 2018 may not represent today's viewers, and a good but unseen recommendation counts as a miss.
+* **How:** rerun the pipeline on MovieLens 25M with sparse similarity and approximate nearest-neighbour search; in the app, log (with consent) which recommendations users open and rate, and show half of the visitors a new model.
+* **Test:** success = higher click-through rate and watch (or "liked") rate for the new model than for the current one, with a significance test over enough visitors.
+* **Priority:** **Low**. High long-term value but low feasibility now (needs more compute, real users and consent handling).
+
+| Rank | Improvement | Fixes | Impact | Feasibility | Priority |
+|---|---|---|---|---|---|
+| 1 | Hybrid CF + content | cold start | High | High | **High** |
+| 2 | Diversity / popularity re-ranking | popularity bias | High | High | **High** |
+| 3 | Tags + TMDB embeddings | overlapping audiences, genre-only content | Medium | Medium | Medium |
+| 4 | BPR / implicit ALS / LightFM | offline evaluation | High | Medium | Medium |
+| 5 | MovieLens 25M + A/B test | small, old data, offline evaluation | High | Low | Low |
 
 ## Credits
 
