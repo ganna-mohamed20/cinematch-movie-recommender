@@ -176,12 +176,18 @@ For local runs with the assistant, copy `.streamlit/secrets.toml.example` to `.s
 
 **Future work**
 
-* A **hybrid** recommender that blends item-based CF with the content model, so new movies and new users are handled in one ranking.
-* **Richer content features**: TF-IDF on tags, MovieLens tag-genome scores and TMDB plot descriptions or embeddings.
-* Ranking-oriented training such as BPR or implicit-feedback ALS, which optimise the top of the list instead of RMSE.
-* Evaluation on the larger MovieLens 25M release and a global time split, plus an online A/B test of real clicks.
-* Popularity-aware re-ranking (calibration) to raise coverage and novelty at a controlled accuracy cost.
-* Saving visitor ratings (with consent) so the app can learn from its own users.
+Each item says why it matters (which limitation it addresses), how urgent it is, and the metric that would show it worked.
+
+| # | Improvement | Why (limitation it addresses) | Priority | Success metric |
+|---|---|---|---|---|
+| 1 | Hybrid recommender: blend item-based CF with the genre content model | Cold start: CF cannot rank the 8.4% of test ratings on new movies, and new users get about a third of normal quality | High | Share of new-movie test ratings that can be ranked (0% for CF today); NDCG@10 for users with 5 ratings (0.034 today) |
+| 2 | Richer content features: TF-IDF on tags, MovieLens tag-genome scores, TMDB plot embeddings | Genre-only content cannot tell two dramas apart | High | Genre content NDCG@10 (0.049 today) and its accuracy on new movies |
+| 3 | Ranking-oriented training (BPR or implicit-feedback ALS) | Matrix factorisation is trained on RMSE, so it ranks worse than its RMSE suggests | Medium | NDCG@10 and Precision@10 above item-based CF (0.111 and 8.6%) |
+| 4 | Popularity-aware re-ranking (calibration) | Popularity bias and low coverage (0.7% to 7.5% of the catalogue) | Medium | Coverage and novelty up, with NDCG@10 within 5% of today |
+| 5 | Larger, newer data (MovieLens 25M) with a global time split | Small, old data (610 users, up to 2018) and a per-user split | Medium | Same metrics reproduced on 25M; confidence intervals narrower than today's |
+| 6 | Online A/B test, and saving visitor ratings with consent | Offline evaluation only: a movie the user never rated counts as a miss | Low | Click-through and "liked" rate of recommendations for real visitors |
+| 7 | Better audience features (time of day, rating style, decades) | Overlapping segments (silhouette 0.117) | Low | Silhouette score and agreement with Ward clustering (ARI 0.34 today) |
+| 8 | Assistant: cache tool results and add a fallback LLM provider | Depends on one external API, about 20 s per answer | Low | Median answer time and share of answers served without offline fallback |
 
 ## Credits
 
