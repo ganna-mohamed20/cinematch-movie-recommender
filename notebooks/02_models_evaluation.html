@@ -7796,7 +7796,7 @@ a.anchor-link {
 <!-- End of mermaid configuration --></head>
 <body class="jp-Notebook" data-jp-theme-light="true" data-jp-theme-name="JupyterLab Light">
 <main>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=860702df">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=893843d0">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -7858,11 +7858,12 @@ All model code lives in <code>src/recsys.py</code>, so <strong>the deployed app 
 </tr>
 </tbody>
 </table>
+<p><em>Naming note:</em> in the result tables, "Matrix factorisation (SVD)" is model 6. It is the <strong>Funk-SVD style</strong> biased factorisation r_ui = mu + b_u + b_i + p_u . q_i fitted with <strong>alternating least squares</strong> (ALS). It is not a truncated SVD of the rating matrix, which would need the missing 98% of cells to be filled in first.</p>
 <p><strong>Justification.</strong> Neighbourhood CF is the classic, explainable approach and is required by the brief. Because the matrix is 98.3% empty (Notebook 1, Chart 10), we add matrix factorisation, which generalises through latent factors instead of direct overlaps. The content model uses only genres, so it can rank movies nobody has rated yet (8.4% of test ratings are on such movies).</p>
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=5084acf8">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=f65bf35f">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -7874,7 +7875,7 @@ All model code lives in <code>src/recsys.py</code>, so <strong>the deployed app 
 <span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span><span class="o">,</span><span class="w"> </span><span class="nn">pandas</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pd</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">matplotlib.pyplot</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">plt</span><span class="o">,</span><span class="w"> </span><span class="nn">seaborn</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">sns</span>
 <span class="n">sys</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">insert</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="s2">"../src"</span><span class="p">)</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">recsys</span><span class="w"> </span><span class="kn">import</span> <span class="n">Popularity</span><span class="p">,</span> <span class="n">Bias</span><span class="p">,</span> <span class="n">GenreContent</span><span class="p">,</span> <span class="n">UserKNN</span><span class="p">,</span> <span class="n">ItemKNN</span><span class="p">,</span> <span class="n">BiasedMF</span><span class="p">,</span> <span class="n">rating_metrics</span><span class="p">,</span> <span class="n">ranking_metrics</span><span class="p">,</span> <span class="n">temporal_split</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">recsys</span><span class="w"> </span><span class="kn">import</span> <span class="n">Popularity</span><span class="p">,</span> <span class="n">Bias</span><span class="p">,</span> <span class="n">GenreContent</span><span class="p">,</span> <span class="n">UserKNN</span><span class="p">,</span> <span class="n">ItemKNN</span><span class="p">,</span> <span class="n">BiasedMF</span><span class="p">,</span> <span class="n">rating_metrics</span><span class="p">,</span> <span class="n">ranking_metrics</span><span class="p">,</span> <span class="n">temporal_split</span><span class="p">,</span> <span class="n">_dcg</span>
 
 <span class="n">sns</span><span class="o">.</span><span class="n">set_theme</span><span class="p">(</span><span class="n">style</span><span class="o">=</span><span class="s2">"whitegrid"</span><span class="p">);</span> <span class="n">plt</span><span class="o">.</span><span class="n">rcParams</span><span class="p">[</span><span class="s2">"figure.dpi"</span><span class="p">]</span> <span class="o">=</span> <span class="mi">110</span>
 <span class="n">P</span> <span class="o">=</span> <span class="s2">"../data/processed"</span><span class="p">;</span> <span class="n">MODELS</span> <span class="o">=</span> <span class="s2">"../models"</span><span class="p">;</span> <span class="n">os</span><span class="o">.</span><span class="n">makedirs</span><span class="p">(</span><span class="n">MODELS</span><span class="p">,</span> <span class="n">exist_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
@@ -7902,7 +7903,7 @@ All model code lives in <code>src/recsys.py</code>, so <strong>the deployed app 
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=4f0ae8a0">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=83166447">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -7918,7 +7919,7 @@ All model code lives in <code>src/recsys.py</code>, so <strong>the deployed app 
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=102e33f5">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=0ee4dd86">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -7951,7 +7952,7 @@ All model code lives in <code>src/recsys.py</code>, so <strong>the deployed app 
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=4c7f6c7e">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=cbf067d8">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -7961,7 +7962,7 @@ All model code lives in <code>src/recsys.py</code>, so <strong>the deployed app 
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=0862d878">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=f16f9270">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8122,7 +8123,7 @@ All model code lives in <code>src/recsys.py</code>, so <strong>the deployed app 
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=ff0fe3dc">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=475a2f5a">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8164,7 +8165,7 @@ All model code lives in <code>src/recsys.py</code>, so <strong>the deployed app 
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=041f3e21">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=6681cd51">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8175,7 +8176,7 @@ All model code lives in <code>src/recsys.py</code>, so <strong>the deployed app 
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=c60fb720">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=1d32833c">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8185,7 +8186,7 @@ All model code lives in <code>src/recsys.py</code>, so <strong>the deployed app 
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=5db85f8a">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=70d1415b">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8234,104 +8235,104 @@ All model code lives in <code>src/recsys.py</code>, so <strong>the deployed app 
 <div class="jp-OutputPrompt jp-OutputArea-prompt">Out[5]:</div>
 <div class="jp-RenderedHTMLCommon jp-RenderedHTML jp-OutputArea-output jp-OutputArea-executeResult" data-mime-type="text/html" tabindex="0">
 <style type="text/css">
-#T_b718a_row1_col7, #T_b718a_row2_col6, #T_b718a_row2_col8, #T_b718a_row3_col3, #T_b718a_row3_col5, #T_b718a_row4_col1, #T_b718a_row4_col2, #T_b718a_row4_col4, #T_b718a_row5_col0 {
+#T_301c6_row1_col7, #T_301c6_row2_col6, #T_301c6_row2_col8, #T_301c6_row3_col3, #T_301c6_row3_col5, #T_301c6_row4_col1, #T_301c6_row4_col2, #T_301c6_row4_col4, #T_301c6_row5_col0 {
   background-color: #c6efce;
 }
 </style>
-<table id="T_b718a">
+<table id="T_301c6">
 <thead>
 <tr>
 <th class="blank level0"> </th>
-<th class="col_heading level0 col0" id="T_b718a_level0_col0">RMSE</th>
-<th class="col_heading level0 col1" id="T_b718a_level0_col1">MAE</th>
-<th class="col_heading level0 col2" id="T_b718a_level0_col2">Precision@10</th>
-<th class="col_heading level0 col3" id="T_b718a_level0_col3">Recall@10</th>
-<th class="col_heading level0 col4" id="T_b718a_level0_col4">NDCG@10</th>
-<th class="col_heading level0 col5" id="T_b718a_level0_col5">HitRate@10</th>
-<th class="col_heading level0 col6" id="T_b718a_level0_col6">Coverage</th>
-<th class="col_heading level0 col7" id="T_b718a_level0_col7">Diversity</th>
-<th class="col_heading level0 col8" id="T_b718a_level0_col8">Novelty</th>
-<th class="col_heading level0 col9" id="T_b718a_level0_col9">fit+eval seconds</th>
+<th class="col_heading level0 col0" id="T_301c6_level0_col0">RMSE</th>
+<th class="col_heading level0 col1" id="T_301c6_level0_col1">MAE</th>
+<th class="col_heading level0 col2" id="T_301c6_level0_col2">Precision@10</th>
+<th class="col_heading level0 col3" id="T_301c6_level0_col3">Recall@10</th>
+<th class="col_heading level0 col4" id="T_301c6_level0_col4">NDCG@10</th>
+<th class="col_heading level0 col5" id="T_301c6_level0_col5">HitRate@10</th>
+<th class="col_heading level0 col6" id="T_301c6_level0_col6">Coverage</th>
+<th class="col_heading level0 col7" id="T_301c6_level0_col7">Diversity</th>
+<th class="col_heading level0 col8" id="T_301c6_level0_col8">Novelty</th>
+<th class="col_heading level0 col9" id="T_301c6_level0_col9">fit+eval seconds</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<th class="row_heading level0 row0" id="T_b718a_level0_row0">Popularity</th>
-<td class="data row0 col0" id="T_b718a_row0_col0">1.0186</td>
-<td class="data row0 col1" id="T_b718a_row0_col1">0.7902</td>
-<td class="data row0 col2" id="T_b718a_row0_col2">0.0546</td>
-<td class="data row0 col3" id="T_b718a_row0_col3">0.0437</td>
-<td class="data row0 col4" id="T_b718a_row0_col4">0.0676</td>
-<td class="data row0 col5" id="T_b718a_row0_col5">0.3041</td>
-<td class="data row0 col6" id="T_b718a_row0_col6">0.0075</td>
-<td class="data row0 col7" id="T_b718a_row0_col7">0.6873</td>
-<td class="data row0 col8" id="T_b718a_row0_col8">9.0067</td>
-<td class="data row0 col9" id="T_b718a_row0_col9">0.1668</td>
+<th class="row_heading level0 row0" id="T_301c6_level0_row0">Popularity</th>
+<td class="data row0 col0" id="T_301c6_row0_col0">1.0186</td>
+<td class="data row0 col1" id="T_301c6_row0_col1">0.7902</td>
+<td class="data row0 col2" id="T_301c6_row0_col2">0.0546</td>
+<td class="data row0 col3" id="T_301c6_row0_col3">0.0437</td>
+<td class="data row0 col4" id="T_301c6_row0_col4">0.0676</td>
+<td class="data row0 col5" id="T_301c6_row0_col5">0.3041</td>
+<td class="data row0 col6" id="T_301c6_row0_col6">0.0075</td>
+<td class="data row0 col7" id="T_301c6_row0_col7">0.6873</td>
+<td class="data row0 col8" id="T_301c6_row0_col8">9.0067</td>
+<td class="data row0 col9" id="T_301c6_row0_col9">0.1726</td>
 </tr>
 <tr>
-<th class="row_heading level0 row1" id="T_b718a_level0_row1">Bias (mu + b_u + b_i)</th>
-<td class="data row1 col0" id="T_b718a_row1_col0">0.9023</td>
-<td class="data row1 col1" id="T_b718a_row1_col1">0.6973</td>
-<td class="data row1 col2" id="T_b718a_row1_col2">0.0432</td>
-<td class="data row1 col3" id="T_b718a_row1_col3">0.0323</td>
-<td class="data row1 col4" id="T_b718a_row1_col4">0.0519</td>
-<td class="data row1 col5" id="T_b718a_row1_col5">0.2669</td>
-<td class="data row1 col6" id="T_b718a_row1_col6">0.0072</td>
-<td class="data row1 col7" id="T_b718a_row1_col7">0.7305</td>
-<td class="data row1 col8" id="T_b718a_row1_col8">9.4826</td>
-<td class="data row1 col9" id="T_b718a_row1_col9">0.2193</td>
+<th class="row_heading level0 row1" id="T_301c6_level0_row1">Bias (mu + b_u + b_i)</th>
+<td class="data row1 col0" id="T_301c6_row1_col0">0.9023</td>
+<td class="data row1 col1" id="T_301c6_row1_col1">0.6973</td>
+<td class="data row1 col2" id="T_301c6_row1_col2">0.0432</td>
+<td class="data row1 col3" id="T_301c6_row1_col3">0.0323</td>
+<td class="data row1 col4" id="T_301c6_row1_col4">0.0519</td>
+<td class="data row1 col5" id="T_301c6_row1_col5">0.2669</td>
+<td class="data row1 col6" id="T_301c6_row1_col6">0.0072</td>
+<td class="data row1 col7" id="T_301c6_row1_col7">0.7305</td>
+<td class="data row1 col8" id="T_301c6_row1_col8">9.4826</td>
+<td class="data row1 col9" id="T_301c6_row1_col9">0.2343</td>
 </tr>
 <tr>
-<th class="row_heading level0 row2" id="T_b718a_level0_row2">Genre content</th>
-<td class="data row2 col0" id="T_b718a_row2_col0">0.9411</td>
-<td class="data row2 col1" id="T_b718a_row2_col1">0.7239</td>
-<td class="data row2 col2" id="T_b718a_row2_col2">0.0385</td>
-<td class="data row2 col3" id="T_b718a_row2_col3">0.0305</td>
-<td class="data row2 col4" id="T_b718a_row2_col4">0.0491</td>
-<td class="data row2 col5" id="T_b718a_row2_col5">0.2703</td>
-<td class="data row2 col6" id="T_b718a_row2_col6">0.0745</td>
-<td class="data row2 col7" id="T_b718a_row2_col7">0.2690</td>
-<td class="data row2 col8" id="T_b718a_row2_col8">10.3720</td>
-<td class="data row2 col9" id="T_b718a_row2_col9">0.6675</td>
+<th class="row_heading level0 row2" id="T_301c6_level0_row2">Genre content</th>
+<td class="data row2 col0" id="T_301c6_row2_col0">0.9411</td>
+<td class="data row2 col1" id="T_301c6_row2_col1">0.7239</td>
+<td class="data row2 col2" id="T_301c6_row2_col2">0.0385</td>
+<td class="data row2 col3" id="T_301c6_row2_col3">0.0305</td>
+<td class="data row2 col4" id="T_301c6_row2_col4">0.0491</td>
+<td class="data row2 col5" id="T_301c6_row2_col5">0.2703</td>
+<td class="data row2 col6" id="T_301c6_row2_col6">0.0745</td>
+<td class="data row2 col7" id="T_301c6_row2_col7">0.2690</td>
+<td class="data row2 col8" id="T_301c6_row2_col8">10.3720</td>
+<td class="data row2 col9" id="T_301c6_row2_col9">0.7072</td>
 </tr>
 <tr>
-<th class="row_heading level0 row3" id="T_b718a_level0_row3">User-based CF</th>
-<td class="data row3 col0" id="T_b718a_row3_col0">0.9422</td>
-<td class="data row3 col1" id="T_b718a_row3_col1">0.7178</td>
-<td class="data row3 col2" id="T_b718a_row3_col2">0.0823</td>
-<td class="data row3 col3" id="T_b718a_row3_col3">0.0808</td>
-<td class="data row3 col4" id="T_b718a_row3_col4">0.1083</td>
-<td class="data row3 col5" id="T_b718a_row3_col5">0.4628</td>
-<td class="data row3 col6" id="T_b718a_row3_col6">0.0324</td>
-<td class="data row3 col7" id="T_b718a_row3_col7">0.7093</td>
-<td class="data row3 col8" id="T_b718a_row3_col8">9.0683</td>
-<td class="data row3 col9" id="T_b718a_row3_col9">0.6904</td>
+<th class="row_heading level0 row3" id="T_301c6_level0_row3">User-based CF</th>
+<td class="data row3 col0" id="T_301c6_row3_col0">0.9422</td>
+<td class="data row3 col1" id="T_301c6_row3_col1">0.7178</td>
+<td class="data row3 col2" id="T_301c6_row3_col2">0.0823</td>
+<td class="data row3 col3" id="T_301c6_row3_col3">0.0808</td>
+<td class="data row3 col4" id="T_301c6_row3_col4">0.1083</td>
+<td class="data row3 col5" id="T_301c6_row3_col5">0.4628</td>
+<td class="data row3 col6" id="T_301c6_row3_col6">0.0324</td>
+<td class="data row3 col7" id="T_301c6_row3_col7">0.7093</td>
+<td class="data row3 col8" id="T_301c6_row3_col8">9.0683</td>
+<td class="data row3 col9" id="T_301c6_row3_col9">0.8664</td>
 </tr>
 <tr>
-<th class="row_heading level0 row4" id="T_b718a_level0_row4">Item-based CF</th>
-<td class="data row4 col0" id="T_b718a_row4_col0">0.9040</td>
-<td class="data row4 col1" id="T_b718a_row4_col1">0.6786</td>
-<td class="data row4 col2" id="T_b718a_row4_col2">0.0860</td>
-<td class="data row4 col3" id="T_b718a_row4_col3">0.0759</td>
-<td class="data row4 col4" id="T_b718a_row4_col4">0.1111</td>
-<td class="data row4 col5" id="T_b718a_row4_col5">0.4392</td>
-<td class="data row4 col6" id="T_b718a_row4_col6">0.0608</td>
-<td class="data row4 col7" id="T_b718a_row4_col7">0.6709</td>
-<td class="data row4 col8" id="T_b718a_row4_col8">9.3294</td>
-<td class="data row4 col9" id="T_b718a_row4_col9">3.0718</td>
+<th class="row_heading level0 row4" id="T_301c6_level0_row4">Item-based CF</th>
+<td class="data row4 col0" id="T_301c6_row4_col0">0.9040</td>
+<td class="data row4 col1" id="T_301c6_row4_col1">0.6786</td>
+<td class="data row4 col2" id="T_301c6_row4_col2">0.0860</td>
+<td class="data row4 col3" id="T_301c6_row4_col3">0.0759</td>
+<td class="data row4 col4" id="T_301c6_row4_col4">0.1111</td>
+<td class="data row4 col5" id="T_301c6_row4_col5">0.4392</td>
+<td class="data row4 col6" id="T_301c6_row4_col6">0.0608</td>
+<td class="data row4 col7" id="T_301c6_row4_col7">0.6709</td>
+<td class="data row4 col8" id="T_301c6_row4_col8">9.3294</td>
+<td class="data row4 col9" id="T_301c6_row4_col9">3.3069</td>
 </tr>
 <tr>
-<th class="row_heading level0 row5" id="T_b718a_level0_row5">Matrix factorisation (SVD)</th>
-<td class="data row5 col0" id="T_b718a_row5_col0">0.8915</td>
-<td class="data row5 col1" id="T_b718a_row5_col1">0.6887</td>
-<td class="data row5 col2" id="T_b718a_row5_col2">0.0627</td>
-<td class="data row5 col3" id="T_b718a_row5_col3">0.0504</td>
-<td class="data row5 col4" id="T_b718a_row5_col4">0.0781</td>
-<td class="data row5 col5" id="T_b718a_row5_col5">0.3649</td>
-<td class="data row5 col6" id="T_b718a_row5_col6">0.0420</td>
-<td class="data row5 col7" id="T_b718a_row5_col7">0.6862</td>
-<td class="data row5 col8" id="T_b718a_row5_col8">9.4317</td>
-<td class="data row5 col9" id="T_b718a_row5_col9">2.7651</td>
+<th class="row_heading level0 row5" id="T_301c6_level0_row5">Matrix factorisation (SVD)</th>
+<td class="data row5 col0" id="T_301c6_row5_col0">0.8915</td>
+<td class="data row5 col1" id="T_301c6_row5_col1">0.6887</td>
+<td class="data row5 col2" id="T_301c6_row5_col2">0.0627</td>
+<td class="data row5 col3" id="T_301c6_row5_col3">0.0504</td>
+<td class="data row5 col4" id="T_301c6_row5_col4">0.0781</td>
+<td class="data row5 col5" id="T_301c6_row5_col5">0.3649</td>
+<td class="data row5 col6" id="T_301c6_row5_col6">0.0420</td>
+<td class="data row5 col7" id="T_301c6_row5_col7">0.6862</td>
+<td class="data row5 col8" id="T_301c6_row5_col8">9.4317</td>
+<td class="data row5 col9" id="T_301c6_row5_col9">2.6928</td>
 </tr>
 </tbody>
 </table>
@@ -8339,7 +8340,7 @@ All model code lives in <code>src/recsys.py</code>, so <strong>the deployed app 
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=84aee9d6">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=341158b2">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8372,7 +8373,7 @@ All model code lives in <code>src/recsys.py</code>, so <strong>the deployed app 
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=de2049bb">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=b63e894a">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8383,7 +8384,7 @@ All model code lives in <code>src/recsys.py</code>, so <strong>the deployed app 
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=e9001b86">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=0a6f1710">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8393,7 +8394,7 @@ All model code lives in <code>src/recsys.py</code>, so <strong>the deployed app 
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=b8c30908">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=d09d7e44">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8501,7 +8502,7 @@ All model code lives in <code>src/recsys.py</code>, so <strong>the deployed app 
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=c592b0a4">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=9b959653">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8512,7 +8513,7 @@ All model code lives in <code>src/recsys.py</code>, so <strong>the deployed app 
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=6362daa6">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=f4fff570">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8522,7 +8523,7 @@ All model code lives in <code>src/recsys.py</code>, so <strong>the deployed app 
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=3f2efa77">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=8820b268">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8674,7 +8675,7 @@ Held-out movies this user rated &gt;= 4: 241; hits per model: {'Popularity': 5, 
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=f2ec5186">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=4a136824">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8685,7 +8686,7 @@ Held-out movies this user rated &gt;= 4: 241; hits per model: {'Popularity': 5, 
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=29fa29ca">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=fceae076">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8700,7 +8701,7 @@ Held-out movies this user rated &gt;= 4: 241; hits per model: {'Popularity': 5, 
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=9056bd1d">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=74749d10">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8936,7 +8937,7 @@ Held-out movies this user rated &gt;= 4: 241; hits per model: {'Popularity': 5, 
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=138fd5c5">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=d246b0bc">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -8946,7 +8947,7 @@ Held-out movies this user rated &gt;= 4: 241; hits per model: {'Popularity': 5, 
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=c02ebdcd">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=718a71e7">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -9061,7 +9062,7 @@ Held-out movies this user rated &gt;= 4: 241; hits per model: {'Popularity': 5, 
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=b3c3c460">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=f8f9d531">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -9102,7 +9103,7 @@ Strongest loadings PC2: ['share_Action', 'share_Romance', 'share_Sci-Fi', 'share
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=a9d270e6">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=5f342543">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -9232,7 +9233,7 @@ Strongest loadings PC2: ['share_Action', 'share_Romance', 'share_Sci-Fi', 'share
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=2e8c54ed">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=67bcd83b">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -9330,7 +9331,7 @@ Strongest loadings PC2: ['share_Action', 'share_Romance', 'share_Sci-Fi', 'share
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=869a5b83">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=2fd9b3ae">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -9341,7 +9342,7 @@ Strongest loadings PC2: ['share_Action', 'share_Romance', 'share_Sci-Fi', 'share
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=9c1ceeb8">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=b9950fe4">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -9352,7 +9353,7 @@ Strongest loadings PC2: ['share_Action', 'share_Romance', 'share_Sci-Fi', 'share
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=db8f2653">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=fcd16039">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -9362,7 +9363,7 @@ Strongest loadings PC2: ['share_Action', 'share_Romance', 'share_Sci-Fi', 'share
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=f36d54f7">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=ef7a7bd2">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -9484,7 +9485,7 @@ Strongest loadings PC2: ['share_Action', 'share_Romance', 'share_Sci-Fi', 'share
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=8ab4f92d">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=99df320f">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -9605,7 +9606,7 @@ Strongest loadings PC2: ['share_Action', 'share_Romance', 'share_Sci-Fi', 'share
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=9835b58a">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=c734479d">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -9615,7 +9616,7 @@ Strongest loadings PC2: ['share_Action', 'share_Romance', 'share_Sci-Fi', 'share
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=493dd951">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=ca61b4ca">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -9702,7 +9703,7 @@ Strongest loadings PC2: ['share_Action', 'share_Romance', 'share_Sci-Fi', 'share
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=449eac0a">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=358fdd61">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -9713,7 +9714,7 @@ Strongest loadings PC2: ['share_Action', 'share_Romance', 'share_Sci-Fi', 'share
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=21687e08">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=02e9a819">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -9723,7 +9724,7 @@ Strongest loadings PC2: ['share_Action', 'share_Romance', 'share_Sci-Fi', 'share
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=546fb549">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=6bbb654c">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -9765,7 +9766,7 @@ Strongest loadings PC2: ['share_Action', 'share_Romance', 'share_Sci-Fi', 'share
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=c907f63b">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=7e9f253f">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -9776,7 +9777,140 @@ Strongest loadings PC2: ['share_Action', 'share_Romance', 'share_Sci-Fi', 'share
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=d655ef12">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=19c2f5d1">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h3 id="6.1-Genre-match-re-ranking-(the-app's-setting)">6.1 Genre match re-ranking (the app's setting)<a class="anchor-link" href="#6.1-Genre-match-re-ranking-(the-app's-setting)">¶</a></h3><p>The app's Recommend page has a <strong>Genre match</strong> setting (Off / Some / Strong) that re-ranks item-based CF's top 200 candidates by
+<code>(1 - w) * model score (min-max scaled) + w * cosine(movie genres, user's liked-genre profile)</code>, with w = 0, 0.3 or 0.6.
+The liked-genre profile sums the genre vectors of the user's rated movies, weighted by how far each rating is above 2.5.
+We evaluate it on the test set with the same protocol, so the app's options are backed by numbers. w = 0 must reproduce item-based CF exactly.</p>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=bf8238ac">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [18]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="n">ib</span> <span class="o">=</span> <span class="n">final_models</span><span class="p">[</span><span class="s2">"Item-based CF"</span><span class="p">]</span>
+<span class="n">G_ib</span> <span class="o">=</span> <span class="n">mf</span><span class="o">.</span><span class="n">reindex</span><span class="p">(</span><span class="n">ib</span><span class="o">.</span><span class="n">movie_ids</span><span class="p">)[</span><span class="n">GENRES</span><span class="p">]</span><span class="o">.</span><span class="n">fillna</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">values</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">float</span><span class="p">)</span>
+<span class="n">Gn_ib</span> <span class="o">=</span> <span class="n">G_ib</span> <span class="o">/</span> <span class="n">np</span><span class="o">.</span><span class="n">maximum</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">norm</span><span class="p">(</span><span class="n">G_ib</span><span class="p">,</span> <span class="n">axis</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span> <span class="n">keepdims</span><span class="o">=</span><span class="kc">True</span><span class="p">),</span> <span class="mf">1e-9</span><span class="p">)</span>
+<span class="n">rel_sets</span> <span class="o">=</span> <span class="n">test</span><span class="p">[</span><span class="n">test</span><span class="o">.</span><span class="n">rating</span> <span class="o">&gt;=</span> <span class="mi">4</span><span class="p">]</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="s2">"userId"</span><span class="p">)</span><span class="o">.</span><span class="n">movieId</span><span class="o">.</span><span class="n">apply</span><span class="p">(</span><span class="nb">set</span><span class="p">)</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">genre_match_top</span><span class="p">(</span><span class="n">hist</span><span class="p">,</span> <span class="n">w</span><span class="p">,</span> <span class="n">n</span><span class="o">=</span><span class="mi">10</span><span class="p">,</span> <span class="n">pool_size</span><span class="o">=</span><span class="mi">200</span><span class="p">):</span>
+    <span class="n">idx</span><span class="p">,</span> <span class="n">r</span> <span class="o">=</span> <span class="n">ib</span><span class="o">.</span><span class="n">_vec</span><span class="p">(</span><span class="n">hist</span><span class="p">)</span>
+    <span class="n">s</span> <span class="o">=</span> <span class="n">ib</span><span class="o">.</span><span class="n">score_items</span><span class="p">(</span><span class="n">hist</span><span class="p">)</span><span class="o">.</span><span class="n">astype</span><span class="p">(</span><span class="nb">float</span><span class="p">);</span> <span class="n">s</span><span class="p">[</span><span class="n">idx</span><span class="p">]</span> <span class="o">=</span> <span class="o">-</span><span class="n">np</span><span class="o">.</span><span class="n">inf</span>
+    <span class="n">pool</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">argsort</span><span class="p">(</span><span class="o">-</span><span class="n">s</span><span class="p">)[:</span><span class="n">pool_size</span><span class="p">]</span>
+    <span class="n">prof</span> <span class="o">=</span> <span class="p">(</span><span class="n">G_ib</span><span class="p">[</span><span class="n">idx</span><span class="p">]</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">maximum</span><span class="p">(</span><span class="n">r</span> <span class="o">-</span> <span class="mf">2.5</span><span class="p">,</span> <span class="mi">0</span><span class="p">)[:,</span> <span class="kc">None</span><span class="p">])</span><span class="o">.</span><span class="n">sum</span><span class="p">(</span><span class="mi">0</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">w</span> <span class="o">==</span> <span class="mi">0</span> <span class="ow">or</span> <span class="n">prof</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">pool</span><span class="p">[:</span><span class="n">n</span><span class="p">]</span>
+    <span class="n">prof</span> <span class="o">=</span> <span class="n">prof</span> <span class="o">/</span> <span class="n">np</span><span class="o">.</span><span class="n">linalg</span><span class="o">.</span><span class="n">norm</span><span class="p">(</span><span class="n">prof</span><span class="p">)</span>
+    <span class="n">sc</span> <span class="o">=</span> <span class="p">(</span><span class="n">s</span><span class="p">[</span><span class="n">pool</span><span class="p">]</span> <span class="o">-</span> <span class="n">s</span><span class="p">[</span><span class="n">pool</span><span class="p">]</span><span class="o">.</span><span class="n">min</span><span class="p">())</span> <span class="o">/</span> <span class="p">(</span><span class="n">s</span><span class="p">[</span><span class="n">pool</span><span class="p">]</span><span class="o">.</span><span class="n">max</span><span class="p">()</span> <span class="o">-</span> <span class="n">s</span><span class="p">[</span><span class="n">pool</span><span class="p">]</span><span class="o">.</span><span class="n">min</span><span class="p">()</span> <span class="o">+</span> <span class="mf">1e-9</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">pool</span><span class="p">[</span><span class="n">np</span><span class="o">.</span><span class="n">argsort</span><span class="p">(</span><span class="o">-</span><span class="p">((</span><span class="mi">1</span> <span class="o">-</span> <span class="n">w</span><span class="p">)</span> <span class="o">*</span> <span class="n">sc</span> <span class="o">+</span> <span class="n">w</span> <span class="o">*</span> <span class="p">(</span><span class="n">Gn_ib</span><span class="p">[</span><span class="n">pool</span><span class="p">]</span> <span class="o">@</span> <span class="n">prof</span><span class="p">)))[:</span><span class="n">n</span><span class="p">]]</span>
+
+<span class="n">rows</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="k">for</span> <span class="n">w</span><span class="p">,</span> <span class="n">label</span> <span class="ow">in</span> <span class="p">[(</span><span class="mf">0.0</span><span class="p">,</span> <span class="s2">"Off"</span><span class="p">),</span> <span class="p">(</span><span class="mf">0.3</span><span class="p">,</span> <span class="s2">"Some"</span><span class="p">),</span> <span class="p">(</span><span class="mf">0.6</span><span class="p">,</span> <span class="s2">"Strong"</span><span class="p">)]:</span>
+    <span class="n">nd</span><span class="p">,</span> <span class="n">pr</span><span class="p">,</span> <span class="n">dv</span> <span class="o">=</span> <span class="p">[],</span> <span class="p">[],</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">u</span><span class="p">,</span> <span class="n">R_u</span> <span class="ow">in</span> <span class="n">rel_sets</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+        <span class="n">top</span> <span class="o">=</span> <span class="n">genre_match_top</span><span class="p">(</span><span class="n">ib</span><span class="o">.</span><span class="n">history</span><span class="p">(</span><span class="n">u</span><span class="p">),</span> <span class="n">w</span><span class="p">)</span>
+        <span class="n">hits</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">array</span><span class="p">([</span><span class="n">m</span> <span class="ow">in</span> <span class="n">R_u</span> <span class="k">for</span> <span class="n">m</span> <span class="ow">in</span> <span class="n">ib</span><span class="o">.</span><span class="n">movie_ids</span><span class="p">[</span><span class="n">top</span><span class="p">]],</span> <span class="n">dtype</span><span class="o">=</span><span class="nb">float</span><span class="p">)</span>
+        <span class="n">nd</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">_dcg</span><span class="p">(</span><span class="n">hits</span><span class="p">)</span> <span class="o">/</span> <span class="n">_dcg</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">ones</span><span class="p">(</span><span class="nb">min</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">R_u</span><span class="p">),</span> <span class="mi">10</span><span class="p">))));</span> <span class="n">pr</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">hits</span><span class="o">.</span><span class="n">mean</span><span class="p">())</span>
+        <span class="n">V</span> <span class="o">=</span> <span class="n">Gn_ib</span><span class="p">[</span><span class="n">top</span><span class="p">];</span> <span class="n">S</span> <span class="o">=</span> <span class="n">V</span> <span class="o">@</span> <span class="n">V</span><span class="o">.</span><span class="n">T</span><span class="p">;</span> <span class="n">dv</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="mi">1</span> <span class="o">-</span> <span class="p">(</span><span class="n">S</span><span class="o">.</span><span class="n">sum</span><span class="p">()</span> <span class="o">-</span> <span class="n">np</span><span class="o">.</span><span class="n">trace</span><span class="p">(</span><span class="n">S</span><span class="p">))</span> <span class="o">/</span> <span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">top</span><span class="p">)</span> <span class="o">*</span> <span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">top</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)))</span>
+    <span class="n">rows</span><span class="o">.</span><span class="n">append</span><span class="p">({</span><span class="s2">"Genre match"</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">label</span><span class="si">}</span><span class="s2"> (w=</span><span class="si">{</span><span class="n">w</span><span class="si">}</span><span class="s2">)"</span><span class="p">,</span> <span class="s2">"NDCG@10"</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">nd</span><span class="p">),</span> <span class="s2">"Precision@10"</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">pr</span><span class="p">),</span> <span class="s2">"Diversity"</span><span class="p">:</span> <span class="n">np</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">dv</span><span class="p">)})</span>
+<span class="n">gm_res</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">rows</span><span class="p">)</span><span class="o">.</span><span class="n">set_index</span><span class="p">(</span><span class="s2">"Genre match"</span><span class="p">)</span>
+<span class="n">gm_res</span><span class="p">[</span><span class="s2">"NDCG change vs Off (%)"</span><span class="p">]</span> <span class="o">=</span> <span class="mi">100</span> <span class="o">*</span> <span class="p">(</span><span class="n">gm_res</span><span class="p">[</span><span class="s2">"NDCG@10"</span><span class="p">]</span> <span class="o">/</span> <span class="n">gm_res</span><span class="p">[</span><span class="s2">"NDCG@10"</span><span class="p">]</span><span class="o">.</span><span class="n">iloc</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span>
+<span class="n">gm_res</span><span class="o">.</span><span class="n">round</span><span class="p">(</span><span class="mi">4</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child jp-OutputArea-executeResult">
+<div class="jp-OutputPrompt jp-OutputArea-prompt">Out[18]:</div>
+<div class="jp-RenderedHTMLCommon jp-RenderedHTML jp-OutputArea-output jp-OutputArea-executeResult" data-mime-type="text/html" tabindex="0">
+<div>
+<style scoped="">
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+<thead>
+<tr style="text-align: right;">
+<th></th>
+<th>NDCG@10</th>
+<th>Precision@10</th>
+<th>Diversity</th>
+<th>NDCG change vs Off (%)</th>
+</tr>
+<tr>
+<th>Genre match</th>
+<th></th>
+<th></th>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th>Off (w=0.0)</th>
+<td>0.1111</td>
+<td>0.0860</td>
+<td>0.6709</td>
+<td>0.0000</td>
+</tr>
+<tr>
+<th>Some (w=0.3)</th>
+<td>0.1126</td>
+<td>0.0855</td>
+<td>0.6145</td>
+<td>1.3605</td>
+</tr>
+<tr>
+<th>Strong (w=0.6)</th>
+<td>0.1069</td>
+<td>0.0833</td>
+<td>0.4693</td>
+<td>-3.7960</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=7446f86b">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p><strong>Interpretation (genre match):</strong> With w = 0 the list is exactly item-based CF (NDCG@10 0.111). A light nudge (Some, w = 0.3) changes NDCG by about +1%, which is within noise, while Strong (w = 0.6) lowers NDCG by about 4% and cuts list diversity from 0.67 to 0.47, because the list collapses onto the user's favourite genres. <strong>Decision for the app:</strong> the default is <strong>Off</strong>, so the app's default list is the evaluated model. Users can switch Genre match on when they want picks closer to their genres and accept a small accuracy cost.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=839bfb25">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -9786,12 +9920,12 @@ Strongest loadings PC2: ['share_Action', 'share_Romance', 'share_Sci-Fi', 'share
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=a4d153ac">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=8745e64e">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [18]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [19]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="n">best_rmse_model</span> <span class="o">=</span> <span class="n">results</span><span class="p">[</span><span class="s2">"RMSE"</span><span class="p">]</span><span class="o">.</span><span class="n">idxmin</span><span class="p">()</span>
@@ -9834,7 +9968,7 @@ pop_bucket
 </div>
 </div>
 <div class="jp-OutputArea-child jp-OutputArea-executeResult">
-<div class="jp-OutputPrompt jp-OutputArea-prompt">Out[18]:</div>
+<div class="jp-OutputPrompt jp-OutputArea-prompt">Out[19]:</div>
 <div class="jp-RenderedHTMLCommon jp-RenderedHTML jp-OutputArea-output jp-OutputArea-executeResult" data-mime-type="text/html" tabindex="0">
 <div>
 <style scoped="">
@@ -9934,7 +10068,7 @@ pop_bucket
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=af333149">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=47412b32">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -9945,7 +10079,7 @@ pop_bucket
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=821874f5">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=afc33a7b">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -9956,7 +10090,7 @@ pop_bucket
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=9bb8cc2a">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=6ab4a138">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -9966,12 +10100,12 @@ pop_bucket
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=0d7f6e95">
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=e29e318d">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [19]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [20]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="n">all_r</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">concat</span><span class="p">([</span><span class="n">train</span><span class="p">,</span> <span class="n">test</span><span class="p">])</span>
@@ -10004,7 +10138,7 @@ pop_bucket
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
 <pre>clustering.pkl 0.0 MB
 model_card.json 0.0 MB
-recommenders.pkl 44.7 MB
+recommenders.pkl 45.0 MB
 test_results.csv 0.0 MB
 tuning_results.csv 0.0 MB
 </pre>
@@ -10013,7 +10147,7 @@ tuning_results.csv 0.0 MB
 </div>
 </div>
 </div>
-<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=90dd0888">
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=c3a10c37">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>

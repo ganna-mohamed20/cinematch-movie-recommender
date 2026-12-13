@@ -51,7 +51,7 @@ tools/                            scripts that generate the notebooks (build_nb1
 | Genre content-based | required genre baseline; handles new movies |
 | User-based collaborative filtering (kNN, shrunk cosine on mean-centred ratings) | collaborative filtering |
 | Item-based collaborative filtering (kNN, adjusted cosine with shrinkage) | collaborative filtering, used in the app |
-| Biased matrix factorisation (ALS) | latent-factor comparison |
+| Biased matrix factorisation (Funk-SVD style, fitted with ALS; labelled "Matrix factorisation (SVD)" in the results) | latent-factor comparison |
 | K-Means on user genre profiles (checked with Ward clustering) | audience mining |
 
 **Evaluation:** per-user temporal split (each user's latest 20% of ratings held out, verified leak-free), hyperparameters tuned on a second temporal validation split. Metrics: RMSE, MAE, Precision/Recall/NDCG/HitRate@10 (relevant = rating >= 4), coverage, intra-list diversity, novelty, bootstrap confidence intervals.
@@ -61,10 +61,13 @@ tools/                            scripts that generate the notebooks (build_nb1
 | Model | RMSE | NDCG@10 | Precision@10 |
 |---|---|---|---|
 | Popularity | 1.019 | 0.068 | 5.5% |
+| Bias (mu + b_u + b_i) | 0.902 | 0.052 | 4.3% |
 | Genre content | 0.941 | 0.049 | 3.9% |
 | User-based CF | 0.942 | 0.108 | 8.2% |
 | **Item-based CF** | 0.904 | **0.111** | **8.6%** |
 | Matrix factorisation | **0.891** | 0.078 | 6.3% |
+
+Matrix factorisation has the best RMSE, but item-based and user-based CF rank best (their bootstrap confidence intervals overlap, so they are tied). The bias model predicts ratings almost as well as item-based CF but ranks worse than popularity.
 
 Four audience segments: Blockbuster action & sci-fi (210 users), Comedy & romance (201), Classic & arthouse (135), Family & fantasy (64).
 
@@ -74,7 +77,7 @@ Requires Python 3.11 or newer (the deployed app uses 3.13).
 
 ```bash
 git clone <this repo>
-cd movie-recommender
+cd cinematch-movie-recommender
 python -m venv .venv
 # Windows: .venv\Scripts\activate    macOS/Linux: source .venv/bin/activate
 pip install -r requirements.txt
@@ -101,7 +104,7 @@ The app uses a dark "cinema" design (Bebas Neue and Inter fonts, red accent) wit
 
 | Page | What it does |
 |---|---|
-| 🎬 Recommend | Start from one of four quick-start tastes (Animation, Crime classics, Sci-fi action, Rom-com) or search ~3,500 titles and rate them. Settings: model, list length, genres, release years and **Genre match** (Off / Some / Strong), which re-ranks the model's candidates towards the genres you rated highly. Shows a top pick and a poster row, each with a predicted rating and a reason ("Because you liked X" for item-based CF), plus a table view, your taste profile (genre mix, audience segment and its signature movies) and a similar-movies finder. |
+| 🎬 Recommend | Start from one of four quick-start tastes (Animation, Crime classics, Sci-fi action, Rom-com) or search ~3,500 titles and rate them. Settings: model, list length, genres, release years and **Genre match** (Off / Some / Strong, default Off), which re-ranks the model's candidates towards the genres you rated highly. Notebook 2, section 6.1 evaluates it: Some changes NDCG@10 by about +1% (noise), Strong lowers it by about 4% and reduces list diversity, so the default list is the evaluated item-based CF. Shows a top pick and a poster row, each with a predicted rating and a reason ("Because you liked X" for item-based CF), plus a table view, your taste profile (genre mix, audience segment and its signature movies) and a similar-movies finder. |
 | 🔀 What-if | Bonus task 2. Change one of your ratings, add a movie, switch model, change the number of neighbours, add variety (MMR re-ranking), boost genres or hide blockbusters. The real model re-runs and the original and modified lists are compared side by side (rank changes, overlap, genre mix, diversity). |
 | 👥 Audience explorer | The four K-Means user segments: genre-lift heatmap, PCA map (with you on it as a gold star once you've rated movies), genre preferences and **signature movies** per segment (rated 3.8+ by the segment and watched far more often there than by the average user; the plain highest-rated lists are the same classics in every segment). |
 | 📊 Model results | Test-set metrics for all models and the tuning curve. |
@@ -158,6 +161,27 @@ These show how the model responds to its inputs. Model predictions do not establ
 6. Click **Deploy**. First start takes a few minutes. Add the app URL at the top of this README.
 
 For local runs with the assistant, copy `.streamlit/secrets.toml.example` to `.streamlit/secrets.toml` and add your key (the file is git-ignored), or set the `GEMINI_API_KEY` environment variable.
+
+## Limitations and future work
+
+**Limitations**
+
+* **Cold start.** New users with 3 to 20 ratings get NDCG@10 of about 0.03 to 0.04, roughly a third of the quality for established users, and 8.4% of test ratings are on movies with no training ratings, which no collaborative model can recommend (notebook 2, section 5).
+* **Popularity bias and low coverage.** Every model recommends from a small head of the catalogue (coverage 0.7% to 7.5%), and hiding the 100 most-rated movies changes most of a list (notebook 2, section 6; What-if scenario 3).
+* **Small, old data.** 610 users and ratings from 1996 to 2018, so recent movies are missing and a few heavy users (the top 10% gave 48% of ratings) shape the similarities.
+* **Offline evaluation only.** Held-out ratings stand in for real choices: a movie the user never rated counts as a miss even if they would have liked it, which keeps Precision@10 low (8.6%). The split is temporal per user, not on one global date, so one user's test period can be earlier than another user's training ratings.
+* **Overlapping audiences.** The four segments are interpretable but weakly separated (silhouette 0.117). They are tendencies rather than distinct groups.
+* **Genre-only content.** The content model uses 19 genres only, so it cannot tell two dramas apart. Tags are too sparse (58 of 610 users wrote any) to help.
+* **Assistant.** Gemini answers depend on an external API (free-tier limits, about 20 s per answer). The offline keyword router only understands the question types it was built for.
+
+**Future work**
+
+* A **hybrid** recommender that blends item-based CF with the content model, so new movies and new users are handled in one ranking.
+* **Richer content features**: TF-IDF on tags, MovieLens tag-genome scores and TMDB plot descriptions or embeddings.
+* Ranking-oriented training such as BPR or implicit-feedback ALS, which optimise the top of the list instead of RMSE.
+* Evaluation on the larger MovieLens 25M release and a global time split, plus an online A/B test of real clicks.
+* Popularity-aware re-ranking (calibration) to raise coverage and novelty at a controlled accuracy cost.
+* Saving visitor ratings (with consent) so the app can learn from its own users.
 
 ## Credits
 

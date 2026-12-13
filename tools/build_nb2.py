@@ -28,6 +28,8 @@ All model code lives in `src/recsys.py`, so **the deployed app runs exactly the 
 | 6 | Biased matrix factorisation (SVD-style, ALS) | latent-factor CF | stronger comparison that handles sparsity |
 | 7 | K-Means on user genre profiles | clustering | audience mining |
 
+*Naming note:* in the result tables, "Matrix factorisation (SVD)" is model 6. It is the **Funk-SVD style** biased factorisation r_ui = mu + b_u + b_i + p_u . q_i fitted with **alternating least squares** (ALS). It is not a truncated SVD of the rating matrix, which would need the missing 98% of cells to be filled in first.
+
 **Justification.** Neighbourhood CF is the classic, explainable approach and is required by the brief. Because the matrix is 98.3% empty (Notebook 1, Chart 10), we add matrix factorisation, which generalises through latent factors instead of direct overlaps. The content model uses only genres, so it can rank movies nobody has rated yet (8.4% of test ratings are on such movies).
 """)
 
@@ -36,7 +38,7 @@ import sys, json, time, pickle, os
 import numpy as np, pandas as pd
 import matplotlib.pyplot as plt, seaborn as sns
 sys.path.insert(0, "../src")
-from recsys import Popularity, Bias, GenreContent, UserKNN, ItemKNN, BiasedMF, rating_metrics, ranking_metrics, temporal_split
+from recsys import Popularity, Bias, GenreContent, UserKNN, ItemKNN, BiasedMF, rating_metrics, ranking_metrics, temporal_split, _dcg
 
 sns.set_theme(style="whitegrid"); plt.rcParams["figure.dpi"] = 110
 P = "../data/processed"; MODELS = "../models"; os.makedirs(MODELS, exist_ok=True)
@@ -356,6 +358,46 @@ fig, ax = plt.subplots(figsize=(14, 4)); sns.heatmap(gm.loc[gm.mean(axis=1).sort
 ax.set(title="Genre mix of recommendations vs what users actually rated"); plt.show()
 """)
 md(f"**Interpretation (diversity):** {t('DIVERSITY')}")
+
+md("""
+### 6.1 Genre match re-ranking (the app's setting)
+
+The app's Recommend page has a **Genre match** setting (Off / Some / Strong) that re-ranks item-based CF's top 200 candidates by
+`(1 - w) * model score (min-max scaled) + w * cosine(movie genres, user's liked-genre profile)`, with w = 0, 0.3 or 0.6.
+The liked-genre profile sums the genre vectors of the user's rated movies, weighted by how far each rating is above 2.5.
+We evaluate it on the test set with the same protocol, so the app's options are backed by numbers. w = 0 must reproduce item-based CF exactly.
+""")
+code("""
+ib = final_models["Item-based CF"]
+G_ib = mf.reindex(ib.movie_ids)[GENRES].fillna(0).values.astype(float)
+Gn_ib = G_ib / np.maximum(np.linalg.norm(G_ib, axis=1, keepdims=True), 1e-9)
+rel_sets = test[test.rating >= 4].groupby("userId").movieId.apply(set)
+
+def genre_match_top(hist, w, n=10, pool_size=200):
+    idx, r = ib._vec(hist)
+    s = ib.score_items(hist).astype(float); s[idx] = -np.inf
+    pool = np.argsort(-s)[:pool_size]
+    prof = (G_ib[idx] * np.maximum(r - 2.5, 0)[:, None]).sum(0)
+    if w == 0 or prof.sum() == 0:
+        return pool[:n]
+    prof = prof / np.linalg.norm(prof)
+    sc = (s[pool] - s[pool].min()) / (s[pool].max() - s[pool].min() + 1e-9)
+    return pool[np.argsort(-((1 - w) * sc + w * (Gn_ib[pool] @ prof)))[:n]]
+
+rows = []
+for w, label in [(0.0, "Off"), (0.3, "Some"), (0.6, "Strong")]:
+    nd, pr, dv = [], [], []
+    for u, R_u in rel_sets.items():
+        top = genre_match_top(ib.history(u), w)
+        hits = np.array([m in R_u for m in ib.movie_ids[top]], dtype=float)
+        nd.append(_dcg(hits) / _dcg(np.ones(min(len(R_u), 10)))); pr.append(hits.mean())
+        V = Gn_ib[top]; S = V @ V.T; dv.append(1 - (S.sum() - np.trace(S)) / (len(top) * (len(top) - 1)))
+    rows.append({"Genre match": f"{label} (w={w})", "NDCG@10": np.mean(nd), "Precision@10": np.mean(pr), "Diversity": np.mean(dv)})
+gm_res = pd.DataFrame(rows).set_index("Genre match")
+gm_res["NDCG change vs Off (%)"] = 100 * (gm_res["NDCG@10"] / gm_res["NDCG@10"].iloc[0] - 1)
+gm_res.round(4)
+""")
+md(f"**Interpretation (genre match):** {t('GENRE_MATCH')}")
 
 md("## 7. Error analysis (rating prediction)")
 code("""

@@ -16,7 +16,7 @@ md("""
 
 This notebook covers the first part of the project:
 1. **Dataset understanding**: source, files, attributes, data types and target.
-2. **Exploratory data analysis**: 12 visualisations, each followed by an interpretation.
+2. **Exploratory data analysis**: 13 visualisations, each followed by an interpretation.
 3. **Data preparation**: quality checks, cleaning decisions, feature engineering, a leakage-safe train/test split and the user-item interaction matrix.
 
 The outputs saved at the end (`data/processed/`) are the inputs for Notebook 2 (models and evaluation) and for the Streamlit app.
@@ -290,7 +290,7 @@ for ax, us, ms, ttl in [(axes[0], top_u, top_m, "60 most active users x 60 most 
 fig.suptitle("Chart 10. Sparsity of the user-item rating matrix (blank = not rated)")
 plt.tight_layout(); plt.show()
 """)
-md("**Interpretation (Chart 10):** In the densest corner of the data (the 60 most active users and the 60 most popular movies) 74% of cells are filled, but a random sample of 60 users and 60 movies is only 2.6% filled. The full matrix is 98.3% empty (1.7% density). **For modelling:** this is the core challenge of the project. User-user similarities are computed from few co-rated movies, so they are noisy. We will store the matrix in sparse format, require a minimum overlap, and compare against matrix factorisation (SVD), which handles sparsity better.")
+md("**Interpretation (Chart 10):** In the densest corner of the data (the 60 most active users and the 60 most popular movies) 74% of cells are filled, but a random sample of 60 users and 60 movies is only 2.6% filled. The full matrix is 98.3% empty (1.7% density). **For modelling:** this is the core challenge of the project. User-user similarities are computed from few co-rated movies, so they are noisy. We will store the matrix in sparse format, require a minimum overlap, and compare against matrix factorisation (Funk-SVD style, fitted with ALS), which handles sparsity better.")
 
 # ---- Chart 11
 code("""

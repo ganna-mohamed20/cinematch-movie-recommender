@@ -178,6 +178,8 @@ def imdb_link(mid):
     return f"https://www.imdb.com/title/tt{int(i):07d}/" if pd.notna(i) else None
 
 
+GENRE_MATCH = {"Off": 0.0, "Some": 0.3, "Strong": 0.6}  # re-ranking weight, evaluated in notebook 2, section 6.1
+
 PRESET_EXAMPLES = {"Family animation fan": "Toy Story, Monsters, Inc.", "Crime & classics fan": "The Godfather, Pulp Fiction",
                    "Sci-fi & action fan": "Star Wars, The Matrix", "Romantic comedy fan": "Groundhog Day, Notting Hill"}
 SHORT_PRESET = {"Family animation fan": "Animation", "Crime & classics fan": "Crime classics",
@@ -246,7 +248,7 @@ def taste_panel():
     # settings as compact pills; each opens a small popover
     ss = st.session_state
     m_now, n_now = ss.get("w_model", "Item-based CF"), int(ss.get("w_n", 10))
-    g_now, match_now = ss.get("w_genres", []), ss.get("w_match", "Strong")
+    g_now, match_now = ss.get("w_genres", []), ss.get("w_match", "Off")
     y_lo, y_hi = ss.get("w_y0", 1900), ss.get("w_y1", 2018)
     sc = st.columns([0.6, 1.9, 1.0, 1.3, 1.5, 1.7, 1.4], vertical_alignment="center")
     sc[0].markdown('<div class="cm-muted">Settings</div>', unsafe_allow_html=True)
@@ -261,12 +263,13 @@ def taste_panel():
         y0.number_input("From", 1900, 2018, value=1900, key="w_y0")
         y1.number_input("To", 1900, 2018, value=2018, key="w_y1")
     with sc[5].popover(f"Genre match: {match_now}", width="stretch"):
-        st.radio("Keep picks close to the genres you like", ["Off", "Some", "Strong"], index=2, key="w_match",
-                 captions=["Pure item-based CF ranking", "A light nudge towards your genres",
-                           "Mostly your genres (about 8% lower NDCG on held-out users)"])
+        st.radio("Keep picks close to the genres you like", list(GENRE_MATCH), index=0, key="w_match",
+                 captions=["The evaluated item-based CF ranking (NDCG@10 0.111)", "A light nudge towards your genres (NDCG about the same)",
+                           "Mostly your genres (about 4% lower NDCG and less variety on held-out users)"])
     sc[6].markdown('<div class="cm-muted" style="text-align:right">Picks update as you change anything</div>', unsafe_allow_html=True)
     lo, hi = sorted((int(ss.w_y0), int(ss.w_y1)))
-    return ss.w_model, int(ss.w_n), list(ss.w_genres), (lo, hi), {"Off": 0.0, "Some": 0.3, "Strong": 0.6}[ss.w_match]
+    ss.genre_match_choice = ss.w_match  # plain key: survives when the What-if page is open (widget keys are dropped)
+    return ss.w_model, int(ss.w_n), list(ss.w_genres), (lo, hi), GENRE_MATCH[ss.w_match]
 
 
 def genre_mix(ids, weights=None):
@@ -423,12 +426,15 @@ def page_whatif():
         boost = st.slider("Boost strength", 0.0, 3.0, 1.0, 0.5, disabled=not boost_g)
         hide = st.slider("Hide the N most-rated movies", 0, 300, 100 if scen.startswith("3.") else 0, 25)
         n = st.number_input("List length", 5, 20, 10)
+        match_before = st.session_state.get("genre_match_choice", "Off")
+        match_after = st.radio("Genre match", list(GENRE_MATCH), index=list(GENRE_MATCH).index(match_before), horizontal=True,
+                               help="Same setting as on the Recommend page. The Before list keeps your Recommend-page value.")
     if not new_r:
         right.error("You removed all your ratings, so there is nothing to base recommendations on.")
         return
-    base = recommend_list(D, r, "Item-based CF", n=int(n))
+    base = recommend_list(D, r, "Item-based CF", n=int(n), taste_match=GENRE_MATCH[match_before])
     mod = recommend_list(D, new_r, model, n=int(n), k=k if model == "Item-based CF" else None, diversity=div,
-                         genre_boost={g: boost for g in boost_g}, exclude_top_popular=hide)
+                         genre_boost={g: boost for g in boost_g}, exclude_top_popular=hide, taste_match=GENRE_MATCH[match_after])
     with right:
         if mod.empty:
             st.error("No movies left after these settings. Relax a filter.")
@@ -440,7 +446,7 @@ def page_whatif():
         m4.metric("Genre diversity", sm["diversity"], round(sm["diversity"] - sb["diversity"], 3))
         a, b = st.columns(2)
         old_rank = dict(zip(base.movieId, base["rank"]))
-        a.markdown("**Before** (your ratings, item-based CF, default settings)")
+        a.markdown(f"**Before** (your ratings, item-based CF, Genre match {match_before}, as on the Recommend page)")
         a.dataframe(base[["rank", "label"]].rename(columns={"label": "movie"}), hide_index=True, width="stretch")
         b.markdown("**After** your changes (▲▼ = moved up or down, new = not in the first list)")
         mv = mod[["rank", "label", "movieId"]].copy()
