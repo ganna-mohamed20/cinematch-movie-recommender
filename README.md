@@ -180,14 +180,11 @@ Each item says why it matters (which limitation it addresses), how urgent it is,
 
 | # | Improvement | Why (limitation it addresses) | Priority | Success metric |
 |---|---|---|---|---|
-| 1 | Hybrid recommender: blend item-based CF with the genre content model | Cold start: CF cannot rank the 8.4% of test ratings on new movies, and new users get about a third of normal quality | High | Share of new-movie test ratings that can be ranked (0% for CF today); NDCG@10 for users with 5 ratings (0.034 today) |
-| 2 | Richer content features: TF-IDF on tags, MovieLens tag-genome scores, TMDB plot embeddings | Genre-only content cannot tell two dramas apart | High | Genre content NDCG@10 (0.049 today) and its accuracy on new movies |
-| 3 | Ranking-oriented training (BPR or implicit-feedback ALS) | Matrix factorisation is trained on RMSE, so it ranks worse than its RMSE suggests | Medium | NDCG@10 and Precision@10 above item-based CF (0.111 and 8.6%) |
-| 4 | Popularity-aware re-ranking (calibration) | Popularity bias and low coverage (0.7% to 7.5% of the catalogue) | Medium | Coverage and novelty up, with NDCG@10 within 5% of today |
-| 5 | Larger, newer data (MovieLens 25M) with a global time split | Small, old data (610 users, up to 2018) and a per-user split | Medium | Same metrics reproduced on 25M; confidence intervals narrower than today's |
-| 6 | Online A/B test, and saving visitor ratings with consent | Offline evaluation only: a movie the user never rated counts as a miss | Low | Click-through and "liked" rate of recommendations for real visitors |
-| 7 | Better audience features (time of day, rating style, decades) | Overlapping segments (silhouette 0.117) | Low | Silhouette score and agreement with Ward clustering (ARI 0.34 today) |
-| 8 | Assistant: cache tool results and add a fallback LLM provider | Depends on one external API, about 20 s per answer | Low | Median answer time and share of answers served without offline fallback |
+| 1 | Hybrid recommender: blend item-based CF with the genre content model | Cold start: new users get NDCG@10 of only 0.02 to 0.04, and CF cannot rank the 8.4% of test ratings on new movies | High | NDCG@10 for users with 5 or fewer ratings (0.034 for item-based CF today) |
+| 2 | Diversity and popularity-aware re-ranking | Popularity bias: the personalised models recommend only 3% to 7.5% of the catalogue | High | Coverage and diversity go up while NDCG@10 stays at 0.11 or above |
+| 3 | Richer content features: tags (TF-IDF, tag genome) and TMDB plot embeddings | Genre-only features: the content model cannot tell two dramas apart, and segments overlap (silhouette 0.12) | Medium | Silhouette score and genre-content NDCG@10 (0.049 today) |
+| 4 | Ranking-oriented training: BPR, implicit-feedback ALS or LightFM | Matrix factorisation is tuned on RMSE, so it ranks poorly (NDCG@10 0.078) | Medium | NDCG@10 above item-based CF's 0.111 |
+| 5 | MovieLens 25M and an online A/B test | Small, old data (610 users, up to 2018) evaluated offline only | Low | Click-through rate and watch rate of recommendations for real users |
 
 ## Credits
 
