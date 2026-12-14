@@ -5,6 +5,8 @@
 AIE323 Data Mining project . An end-to-end recommender system on the MovieLens dataset: exploratory analysis, five recommendation approaches, audience clustering, evaluation on held-out ratings, and **CineMatch**, an interactive web app built on the trained models.
 
 > **Live app:** https://cinematch-moviee.streamlit.app
+>
+> **Demo video:** https://drive.google.com/drive/folders/1qhebGtA8x6JfTCCZDTUMZqkOTWQKH6Ud?usp=sharing
 
 ![CineMatch recommend page](docs/screenshots/recommend.png)
 
